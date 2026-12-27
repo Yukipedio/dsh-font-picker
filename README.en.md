@@ -2,8 +2,6 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker) [![npm downloads](https://img.shields.io/npm/dm/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker)
 
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
-
 English | [简体中文](README.md) | [日本語](README.ja.md)
 
 **Font Center** for DeepSeek Harness (DSH): open it from the sidebar `Aa` icon, browse installed fonts, manage the **font family and size** for text / code / terminal, and save reusable typography presets. All changes are written to DSH's **native font settings** (Settings → General → Fonts) — no CSS overrides, no font files served, no telemetry.

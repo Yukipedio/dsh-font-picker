@@ -92,11 +92,16 @@ test('font discovery covers Windows, macOS and Linux directories', () => {
   }
 })
 
-test('READMEs carry the powered-by-dsh badge', () => {
+test('homepage README carries the dsh badge first, left of the npm badges', () => {
   const badge = 'powered_by-dsh-4D6BFE'
-  for (const file of ['README.md', 'README.en.md', 'README.ja.md']) {
-    const text = read(file)
-    assert.ok(text.includes(badge), file + ' is missing the dsh badge')
-    assert.ok(text.includes('https://github.com/deepseek-ai/deepseek-harness'), file + ' is missing the dsh badge link')
+  const text = read('README.md')
+  assert.ok(text.includes(badge), 'README.md is missing the dsh badge')
+  assert.ok(text.includes('https://github.com/deepseek-ai/deepseek-harness'), 'README.md is missing the dsh badge link')
+  const line = text.split('\n').find((entry) => entry.includes(badge))
+  assert.ok(line, 'dsh badge must be on the badge line')
+  assert.ok(line.startsWith('[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE'), 'dsh badge must be first on the badge line')
+  assert.ok(line.indexOf(badge) < line.indexOf('https://img.shields.io/npm/v/dsh-font-picker.svg'), 'dsh badge must be left of the npm version badge')
+  for (const file of ['README.en.md', 'README.ja.md']) {
+    assert.ok(!read(file).includes(badge), file + ' must not carry the dsh badge')
   }
 })
