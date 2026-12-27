@@ -3,6 +3,16 @@
 本文件提供中英双语：中文在前、英文在后，版本从新到旧。
 Bilingual changelog: Chinese first, English follows; newest version first.
 
+## 3.0.2
+
+### 中文
+
+- 字体中心页面适配宽屏/全屏：移除内容区 1000px 的最大宽度限制，卡片、方案、预览与字体列表随窗口宽度铺满。
+
+### English
+
+- Font Center now adapts to wide/full-screen windows: removed the 1000px max width from the content area so cards, presets, preview and the font list fill the window width.
+
 ## 3.0.1
 
 ### 中文

@@ -1,6 +1,6 @@
 {
   "name": "dsh-font-picker",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Font Center for DeepSeek Harness: browse installed fonts, manage native font families and sizes for text/code/terminal, save presets, favorites and preview text.",
   "keywords": [
     "dsh",
