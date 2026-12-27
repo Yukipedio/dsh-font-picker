@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Font Center",
-    "description": "Browse installed fonts, edit native font families and sizes for text, code and terminal, and save reusable typography presets.",
+    "description": "Choose prose, interface and code fonts with three-card previews (including Claude Style font settings when available), portable presets, accent themes and smooth size controls.",
     "detail": "docs/DETAIL.md"
   }
 }

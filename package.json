@@ -1,7 +1,7 @@
 {
   "name": "dsh-font-picker",
-  "version": "3.0.2",
-  "description": "Font Center for DeepSeek Harness: browse installed fonts, manage native font families and sizes for text/code/terminal, save presets, favorites and preview text.",
+  "version": "3.0.0",
+  "description": "Font Center for DeepSeek Harness: three-card font picker with optional Claude Style prose/interface/code font management, native fallback, smooth sliders, portable presets, accent themes and previews.",
   "keywords": [
     "dsh",
     "deepseek-harness",

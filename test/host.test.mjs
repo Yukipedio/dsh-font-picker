@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import { apply } from '../index.js'
 
-function createSettings(initial = {}) {
+function createSettings(initial = {}, withClaudeStyle = false, styleInitial = {}) {
   const state = {
     preference: 'system',
     textFontFamily: '',
@@ -19,10 +19,17 @@ function createSettings(initial = {}) {
     terminalFontSize: 13,
     ...initial,
   }
+  const styleState = {
+    typeface: 'host',
+    fontProse: [],
+    fontUi: [],
+    fontCode: [],
+    ...styleInitial,
+  }
   const updates = []
   const settings = {
     describe() {
-      return [{
+      const descriptors = [{
         ns: 'include:ui-theme',
         revision: 1,
         value: { ...state },
@@ -30,13 +37,23 @@ function createSettings(initial = {}) {
         autoGenerate: false,
         applies: 'live',
       }]
+      if (withClaudeStyle) descriptors.push({
+        ns: 'include:ui-skin-claude-style',
+        revision: 1,
+        value: { ...styleState, fontProse: [...styleState.fontProse], fontUi: [...styleState.fontUi], fontCode: [...styleState.fontCode] },
+        schema: {},
+        autoGenerate: false,
+        applies: 'live',
+      })
+      return descriptors
     },
     async update(ns, patch) {
       updates.push({ ns, patch })
-      Object.assign(state, patch)
+      if (ns === 'include:ui-theme') Object.assign(state, patch)
+      else if (ns === 'include:ui-skin-claude-style') Object.assign(styleState, patch)
     },
   }
-  return { state, updates, settings }
+  return { state, styleState, updates, settings }
 }
 
 function boot(withSettings, settings) {
@@ -303,5 +320,87 @@ test('apply rejects out-of-range sizes and malformed batch patches', async () =>
     assert.equal((await post(origin, { patch: { fontSize: 99 } })).status, 400)
     assert.equal((await post(origin, { patch: { textFontFamily: 42 } })).status, 400)
     assert.equal((await post(origin, { patch: { textFontFamily: 'Definitely Not A Font' } })).status, 422)
+  })
+})
+
+test('apply accepts generic CSS families for portable preset fallbacks', async () => {
+  const { state, settings } = createSettings()
+  await withServer(boot(true, settings), async (origin) => {
+    const response = await post(origin, { patch: {
+      textFontFamily: 'serif',
+      terminalFontFamily: 'serif',
+      codeFontFamily: 'monospace',
+      fontSize: 16,
+      codeFontSize: 12,
+    } })
+    assert.equal(response.status, 200)
+    const body = await response.json()
+    assert.equal(body.fontFamilies.text, 'serif')
+    assert.equal(body.fontFamilies.terminal, 'serif')
+    assert.equal(body.fontFamilies.code, 'monospace')
+    assert.equal(state.textFontFamily, 'serif')
+    assert.equal(state.terminalFontFamily, 'serif')
+    assert.equal(state.codeFontFamily, 'monospace')
+    assert.equal(state.fontSize, 16)
+    assert.equal(state.codeFontSize, 12)
+  })
+})
+
+test('state and apply project Claude Style prose, interface and code fonts', async () => {
+  const { state, styleState, settings } = createSettings({}, true, {
+    fontProse: ['LXGW WenKai'],
+    fontUi: ['Arial'],
+    fontCode: ['monospace'],
+  })
+  await withServer(boot(true, settings), async (origin) => {
+    const before = await (await fetch(origin + '/dsh-font-picker/state')).json()
+    assert.deepEqual(before.style, {
+      available: true,
+      typeface: 'host',
+      prose: 'LXGW WenKai',
+      ui: 'Arial',
+      code: 'monospace',
+    })
+    const response = await post(origin, { patch: {
+      textFontFamily: '',
+      terminalFontFamily: 'sans-serif',
+      codeFontFamily: 'monospace',
+      fontSize: 16,
+      codeFontSize: 12,
+      style: { prose: 'serif', ui: '', code: 'monospace' },
+    } })
+    assert.equal(response.status, 200)
+    const body = await response.json()
+    assert.deepEqual(body.style, {
+      available: true,
+      typeface: 'host',
+      prose: 'serif',
+      ui: '',
+      code: 'monospace',
+    })
+    assert.deepEqual(styleState.fontProse, ['serif'])
+    assert.deepEqual(styleState.fontUi, [])
+    assert.deepEqual(styleState.fontCode, ['monospace'])
+    assert.equal(styleState.typeface, 'host')
+    assert.equal(state.textFontFamily, '')
+    assert.equal(state.terminalFontFamily, 'sans-serif')
+    assert.equal(state.codeFontFamily, 'monospace')
+    assert.equal(state.fontSize, 16)
+    assert.equal(state.codeFontSize, 12)
+  })
+})
+
+test('style patches validate roles and installed fonts and require the Claude Style provider', async () => {
+  const without = createSettings()
+  await withServer(boot(true, without.settings), async (origin) => {
+    const response = await post(origin, { patch: { style: { prose: 'serif' } } })
+    assert.equal(response.status, 503)
+  })
+  const withStyle = createSettings({}, true)
+  await withServer(boot(true, withStyle.settings), async (origin) => {
+    assert.equal((await post(origin, { patch: { style: { heading: 'serif' } } })).status, 400)
+    assert.equal((await post(origin, { patch: { style: { prose: 42 } } })).status, 400)
+    assert.equal((await post(origin, { patch: { style: { ui: 'Definitely Not A Font' } } })).status, 422)
+    assert.equal((await post(origin, { patch: { style: { code: 'x'.repeat(65) } } })).status, 400)
   })
 })

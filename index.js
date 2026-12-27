@@ -1,5 +1,5 @@
 /**
- * dsh-font-picker — Host half (v2.1, native-settings mode).
+ * dsh-font-picker — Host half (native-settings mode).
  *
  * DSH 0.2.2+ ships real font settings (Settings → General → Fonts). The picker
  * lists the fonts installed on this machine and writes the picked family into
@@ -24,6 +24,8 @@ const STATE_ROUTE = '/dsh-font-picker/state'
 const APPLY_ROUTE = '/dsh-font-picker/apply'
 
 const ROLES = ['text', 'code', 'terminal']
+const STYLE_ROLES = ['prose', 'ui', 'code']
+const STYLE_FIELDS = { prose: 'fontProse', ui: 'fontUi', code: 'fontCode' }
 const FIELDS = {
   text: 'textFontFamily',
   code: 'codeFontFamily',
@@ -406,6 +408,39 @@ function findThemeEntry(settings) {
   })
 }
 
+/** The optional Claude Style settings descriptor with its three typeface roles. */
+function findStyleEntry(settings) {
+  let descriptors
+  try {
+    descriptors = settings.describe()
+  } catch {
+    return undefined
+  }
+  return descriptors.find((descriptor) => {
+    const value = descriptor.value
+    return value !== null && typeof value === 'object'
+      && Array.isArray(value.fontProse) && Array.isArray(value.fontUi) && Array.isArray(value.fontCode)
+  })
+}
+
+/** Read the three Claude Style font families (first family of each stack). */
+function currentStyle(entry) {
+  if (entry === undefined) return { available: false, prose: '', ui: '', code: '' }
+  const value = entry.value !== null && typeof entry.value === 'object' ? entry.value : {}
+  const read = (name) => {
+    const list = Array.isArray(value[name]) ? value[name] : []
+    const first = list.find((item) => typeof item === 'string' && item.trim() !== '') ?? ''
+    return firstFamilyName(first)
+  }
+  return {
+    available: true,
+    typeface: typeof value.typeface === 'string' ? value.typeface : '',
+    prose: read('fontProse'),
+    ui: read('fontUi'),
+    code: read('fontCode'),
+  }
+}
+
 /** role -> stored family list map. */
 function currentFamilies(entry) {
   const value = entry !== undefined && entry.value !== null && typeof entry.value === 'object' ? entry.value : {}
@@ -555,7 +590,7 @@ export function apply(ctx, config) {
           const first = firstFamilyName(families[role])
           return first !== '' && !data.list.some((font) => familyMatches(font, first))
         })
-        sendJson(res, 200, { fontFamilies: families, fontSizes: currentSizes(entry), unknownRoles, count: data.list.length, errors: data.errors })
+        sendJson(res, 200, { fontFamilies: families, fontSizes: currentSizes(entry), style: currentStyle(findStyleEntry(settings)), unknownRoles, count: data.list.length, errors: data.errors })
       } catch (error) {
         sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) })
       }
@@ -586,6 +621,7 @@ export function apply(ctx, config) {
 
       let role
       let patch = {}
+      const stylePatch = {}
       const isBatch = body !== null && typeof body === 'object' && body.patch !== undefined
       if (isBatch) {
         const candidate = body.patch
@@ -600,6 +636,34 @@ export function apply(ctx, config) {
         }
         for (const key of keys) {
           const value = candidate[key]
+          if (key === 'style') {
+            if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+              sendJson(res, 400, { error: 'style must be an object' })
+              return
+            }
+            const styleKeys = Object.keys(value)
+            if (styleKeys.length === 0) {
+              sendJson(res, 400, { error: 'style must not be empty' })
+              return
+            }
+            for (const styleKey of styleKeys) {
+              const family = value[styleKey]
+              if (!STYLE_ROLES.includes(styleKey)) {
+                sendJson(res, 400, { error: 'style role must be one of prose, ui, code' })
+                return
+              }
+              if (typeof family !== 'string') {
+                sendJson(res, 400, { error: 'style family must be a string' })
+                return
+              }
+              if (family.trim().length > 64) {
+                sendJson(res, 400, { error: 'style family is too long' })
+                return
+              }
+              stylePatch[styleKey] = family.trim()
+            }
+            continue
+          }
           if (Object.prototype.hasOwnProperty.call(FAMILY_FIELD_TO_ROLE, key)) {
             if (typeof value !== 'string') {
               sendJson(res, 400, { error: `${key} must be a string` })
@@ -684,7 +748,7 @@ export function apply(ctx, config) {
       const update = {}
       for (const [key, value] of Object.entries(patch)) {
         if (Object.prototype.hasOwnProperty.call(FAMILY_FIELD_TO_ROLE, key)) {
-          if (value !== '' && !fonts.list.some((font) => familyMatches(font, value))) {
+          if (value !== '' && !GENERIC_FAMILIES.has(String(value).toLowerCase()) && !fonts.list.some((font) => familyMatches(font, value))) {
             sendJson(res, 422, { error: 'font family is not installed on this machine', family: value })
             return
           }
@@ -694,14 +758,39 @@ export function apply(ctx, config) {
         }
       }
 
+      let styleEntry
+      let styleUpdate
+      if (Object.keys(stylePatch).length > 0) {
+        styleEntry = findStyleEntry(settings)
+        if (styleEntry === undefined) {
+          sendJson(res, 503, { error: 'Claude Style typography settings were not found' })
+          return
+        }
+        styleUpdate = {}
+        for (const [styleKey, value] of Object.entries(stylePatch)) {
+          if (value !== '' && !GENERIC_FAMILIES.has(value.toLowerCase()) && !fonts.list.some((font) => familyMatches(font, value))) {
+            sendJson(res, 422, { error: 'font family is not installed on this machine', family: value })
+            return
+          }
+          const cleaned = value.replace(/["'\\]/gu, '').replace(/\s+/gu, ' ').trim()
+          if (cleaned !== '' && !/^[\p{L}\p{N} ._-]+$/u.test(cleaned)) {
+            sendJson(res, 422, { error: 'font family name is not supported by Claude Style typography', family: value })
+            return
+          }
+          styleUpdate[STYLE_FIELDS[styleKey]] = cleaned === '' ? [] : [cleaned]
+        }
+      }
+
       try {
-        await settings.update(entry.ns, update)
+        if (Object.keys(update).length > 0) await settings.update(entry.ns, update)
+        if (styleUpdate !== undefined) await settings.update(styleEntry.ns, styleUpdate)
       } catch (error) {
         sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) })
         return
       }
       const updated = findThemeEntry(settings)
-      const response = { ok: true, fontFamilies: currentFamilies(updated), fontSizes: currentSizes(updated) }
+      const styleNow = findStyleEntry(settings) ?? styleEntry
+      const response = { ok: true, fontFamilies: currentFamilies(updated), fontSizes: currentSizes(updated), style: currentStyle(styleNow) }
       if (role !== undefined) {
         response.role = role
         if (Object.prototype.hasOwnProperty.call(update, FIELDS[role])) response.family = update[FIELDS[role]]

@@ -18,7 +18,7 @@ npm test
 - Do not introduce CSS `!important` overrides or font-file serving; the plugin must stay aligned with DSH native font settings.
 - All user-visible strings must be added to zh, en and ja dictionaries in `client.js` (keys must match) and to `locale/*.json` when metadata changes.
 - Add/update tests in `test/` for behavior changes (Host routes, Client rendering, static/README checks).
-- Update `CHANGELOG.md` (bilingual) for user-visible changes and keep `README` files in sync.
+- Update `CHANGELOG.md` (Chinese) for user-visible changes and keep `README` files in sync.
 - Never commit tokens, personal paths or machine-specific font data.
 - Keep commits focused; use `feat:`, `fix:`, `docs:`, `test:` or `chore:` prefixes.
 

@@ -30,6 +30,9 @@ jobs:
           node -e "const p=require('./package.json'); if(p.version!=='${{ inputs.version }}'){console.error('package.json version is '+p.version); process.exit(1)}"
       - name: Run tests
         run: node --test "test/*.test.mjs"
+      - name: Extract release notes for this version
+        run: |
+          node -e "const fs=require('node:fs');const v=process.argv[1];const lines=fs.readFileSync('CHANGELOG.md','utf8').split(/\r?\n/);const start=lines.findIndex((line)=>line.trim()==='## '+v);if(start<0){console.error('CHANGELOG section not found: '+v);process.exit(1)}let end=lines.findIndex((line,index)=>index>start&&line.startsWith('## '));if(end<0)end=lines.length;fs.writeFileSync('release-notes.md',lines.slice(start,end).join('\n').trim()+'\n')" "${{ inputs.version }}"
       - name: Create tag and GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,7 +41,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag "v${{ inputs.version }}" 2>/dev/null || true
           git push origin "v${{ inputs.version }}"
-          gh release view "v${{ inputs.version }}" >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --title "v${{ inputs.version }}" --notes-file CHANGELOG.md
+          gh release view "v${{ inputs.version }}" >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --title "v${{ inputs.version }}" --notes-file release-notes.md
       - name: Upgrade npm CLI for staged publishing
         run: npm install -g npm@latest
       - name: Stage npm publish

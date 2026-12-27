@@ -3,7 +3,7 @@
 ## Versioning
 
 - Fixes: PATCH; new features: MINOR; breaking settings/API changes: MAJOR.
-- Update `package.json` `version` and add a bilingual `## x.y.z` section to `CHANGELOG.md` (中文 then English).
+- Update `package.json` `version` and add a Chinese `## x.y.z` section to `CHANGELOG.md`. The release workflow extracts exactly that section as the GitHub Release notes.
 - Keep `engines.dsh` aligned with the oldest DSH version you actually verified.
 
 ## Local checks
