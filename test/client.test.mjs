@@ -277,6 +277,8 @@ test('custom presets render with apply and delete actions', () => {
 test('static checks: i18n completeness (zh/en/ja), focus styles, responsive rules, no CSS override', () => {
   const text = CLIENT_TEXT
   assert.ok(!text.includes('!important'), 'plugin must not inject CSS overrides')
+  assert.ok(text.includes('.dfp-body > *,.dfp-cardBody > *,.dfp-list > *{flex:none}'), 'flex-shrink regression guard missing')
+  assert.ok(text.includes('.dfp-text{flex:none;width:100%;'), 'input must not grow vertically in the preview card')
   assert.ok(text.includes(':focus-visible'), 'focus style missing')
   assert.ok(text.includes('@media (max-width: 767px)'), 'responsive rule missing')
   assert.ok(text.includes('prefers-reduced-motion'), 'reduced motion rule missing')

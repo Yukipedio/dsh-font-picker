@@ -3,6 +3,16 @@
 本文件提供中英双语：中文在前、英文在后，版本从新到旧。
 Bilingual changelog: Chinese first, English follows; newest version first.
 
+## 3.0.1
+
+### 中文
+
+- 修复「字体中心」在较矮/较窄窗口中卡片、方案、预览与字体列表被纵向压缩挤在一起的问题：主容器子项不再参与 flex 收缩，列表内部改为滚动；预览输入框不再在纵向 flex 容器中撑成超高文本框。
+
+### English
+
+- Fixed the Font Center layout where cards, presets, preview and the font list were vertically squeezed in short/narrow windows: main column children no longer shrink, the list scrolls internally, and the preview input no longer grows into a tall text box inside a column flex container.
+
 ## 3.0.0
 
 ### 中文
