@@ -2,6 +2,8 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker) [![npm downloads](https://img.shields.io/npm/dm/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker)
 
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+
 [English](README.en.md) | [简体中文](README.md) | 日本語
 
 DeepSeek Harness（DSH）用の**フォントセンター**です。サイドバーの `Aa` を開くと、インストール済みフォントを閲覧でき、本文・コード・ターミナルの**フォントとサイズ**をまとめて管理し、再利用可能なタイポグラフィプリセットを保存できます。変更はすべて DSH の**標準フォント設定**（設定 → 一般 → フォント）へ書き込まれます。CSS の上書きやフォントファイルの配信、テレメトリーはありません。
@@ -90,6 +92,3 @@ node --test "test/*.test.mjs"
 
 [MIT](LICENSE)
 
----
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

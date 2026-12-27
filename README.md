@@ -2,6 +2,8 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker) [![npm downloads](https://img.shields.io/npm/dm/dsh-font-picker.svg)](https://www.npmjs.com/package/dsh-font-picker)
 
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+
 [English](README.en.md) | 简体中文 | [日本語](README.ja.md)
 
 DeepSeek Harness（DSH）的**字体中心**：左侧栏 `Aa` → 浏览本机已安装字体，统一管理正文 / 代码 / 终端的**字体与字号**，保存可复用的排版方案。所有修改写入 DSH **原生字体设置**（设置 → 通用 → 字体），不覆盖 CSS、不注入字体文件、不收集任何数据。
@@ -90,6 +92,3 @@ node --test "test/*.test.mjs"
 
 [MIT](LICENSE)
 
----
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
