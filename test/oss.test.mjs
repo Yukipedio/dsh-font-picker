@@ -39,6 +39,10 @@ test('CI runs the test suite on Windows, macOS and Linux', () => {
     assert.ok(workflow.includes(os), `CI missing ${os}`)
   }
   assert.match(workflow, /node --test/u)
+  assert.equal((workflow.match(/runs-on: macos-latest/g) || []).length, 1, 'macOS must use one serial job so both Node versions share one macOS runner')
+  for (const node of ['22', '24']) {
+    assert.ok(workflow.includes(`node-version: ${node}`), `CI missing macOS Node ${node}`)
+  }
 })
 
 test('READMEs exist in the requested languages', () => {
