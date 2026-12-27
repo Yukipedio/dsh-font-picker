@@ -35,11 +35,11 @@ test('LICENSE is the full MIT text', () => {
 
 test('CI runs the test suite on Windows, macOS and Linux', () => {
   const workflow = read('.github/workflows/ci.yml')
-  for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) {
+  for (const os of ['ubuntu-latest', 'windows-latest', 'macos-15-intel']) {
     assert.ok(workflow.includes(os), `CI missing ${os}`)
   }
   assert.match(workflow, /node --test/u)
-  assert.equal((workflow.match(/runs-on: macos-latest/g) || []).length, 1, 'macOS must use one serial job so both Node versions share one macOS runner')
+  assert.equal((workflow.match(/runs-on: macos-15-intel/g) || []).length, 1, 'macOS must use one serial Intel job so Node versions share one macOS runner')
   for (const node of ['22', '24']) {
     assert.ok(workflow.includes(`node-version: ${node}`), `CI missing macOS Node ${node}`)
   }

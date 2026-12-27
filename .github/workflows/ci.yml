@@ -22,12 +22,12 @@ jobs:
       - name: Run tests
         run: node --test "test/*.test.mjs"
 
-  # macOS hosted runners are capacity-constrained. Serialize Node 22 and 24 in
-  # one macOS job so coverage is unchanged without asking for two macOS runners
-  # at the same time (the second job could sit in queue until GitHub cancelled it).
+  # The hosted macOS arm64 pool is often capacity-constrained. Use the separate
+  # Intel macOS runner pool and serialize Node 22 and 24 in one job so coverage
+  # is unchanged without waiting for two macOS runners at the same time.
   macos:
-    name: node 22 + 24 on macos-latest
-    runs-on: macos-latest
+    name: node 22 + 24 on macos-15-intel
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
