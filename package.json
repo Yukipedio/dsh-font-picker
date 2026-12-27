@@ -1,7 +1,7 @@
 {
   "name": "dsh-font-picker",
-  "version": "2.4.2",
-  "description": "Lists the fonts installed on this machine and writes the picked family into the native DSH font settings (Settings → General → Fonts).",
+  "version": "3.0.0",
+  "description": "Font Center for DeepSeek Harness: browse installed fonts, manage native font families and sizes for text/code/terminal, save presets, favorites and preview text.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -43,7 +43,9 @@
     "README.ja.md",
     "CHANGELOG.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.mjs\""

@@ -20,7 +20,7 @@ test('npm metadata is ready for a public release', () => {
   assert.match(pkg.bugs.url, /\/issues$/u)
   assert.ok(pkg.keywords.includes('dsh-plugin'))
   assert.ok(pkg.engines.node)
-  for (const file of ['LICENSE', 'README.md', 'README.en.md', 'README.ja.md', 'CHANGELOG.md', '.gitignore', '.github/workflows/ci.yml']) {
+  for (const file of ['LICENSE', 'README.md', 'README.en.md', 'README.ja.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/RELEASING.md', '.gitignore', '.github/workflows/ci.yml', '.github/workflows/release.yml']) {
     assert.ok(statSync(join(ROOT, file)).isFile(), `missing ${file}`)
   }
 })
@@ -89,5 +89,14 @@ test('font discovery covers Windows, macOS and Linux directories', () => {
     "'.local', 'share', 'fonts'",
   ]) {
     assert.ok(host.includes(fragment), `index.js is missing ${fragment}`)
+  }
+})
+
+test('READMEs carry the powered-by-dsh badge', () => {
+  const badge = 'powered_by-dsh-4D6BFE'
+  for (const file of ['README.md', 'README.en.md', 'README.ja.md']) {
+    const text = read(file)
+    assert.ok(text.includes(badge), file + ' is missing the dsh badge')
+    assert.ok(text.includes('https://github.com/deepseek-ai/deepseek-harness'), file + ' is missing the dsh badge link')
   }
 })

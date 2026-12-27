@@ -3,6 +3,30 @@
 本文件提供中英双语：中文在前、英文在后，版本从新到旧。
 Bilingual changelog: Chinese first, English follows; newest version first.
 
+## 3.0.0
+
+### 中文
+
+- **字体中心（Font Center）**：页面重做为完整排版控制台，新增三个角色的字号调节（正文 10–22px、代码 10–16px、终端 10–20px），与 DSH 原生字体设置实时同步；支持单角色重置与全部恢复默认。
+- **排版方案 / 预设**：新增内置方案（默认 / 阅读 / 编程 / 紧凑）一键应用；支持保存当前组合为自定义方案、应用、删除，以及方案的 JSON 导出/导入；方案只保存在浏览器本地，应用时写入原生设置。
+- **字体发现体验**：字体收藏（☆）与「收藏」筛选、自定义预览文本与实时预览；保留最近使用与来源筛选。
+- **三语界面**：新增日语（ja）界面字典与插件元数据，中/英/日文案保持键一致。
+- **Host 端升级**：`POST /dsh-font-picker/apply` 支持批量 patch（三个字体字段 + 三个字号字段）与单角色 `size`；Host 端校验字号范围、字段名与字体是否安装；`GET /state` 返回 `fontSizes`；字体文件并发解析（最多 8 个同时）提升扫描速度。
+- **DSH 0.4 兼容性**：对照 DSH 0.4.0-rc.1 安装包检查主题字体字段、字号字段与设置服务定义（真实页面需重启 DSH 后确认）；引擎范围保持 `>=0.2.2-rc.5`。
+- **工程化**：新增 `release.yml`（手动触发 → 测试 → tag/Release → `npm stage publish`，需配置 `NPM_TOKEN`）、`docs/RELEASING.md`、`CONTRIBUTING.md`、`SECURITY.md`、Issue 与 PR 模板；README 三语更新并加入 powered by dsh 徽章。
+- 测试：Host 新增字号/批量 patch 校验用例；Client 测试覆盖字号、收藏、预设与三语字典；共 32 项测试。
+
+### English
+
+- **Font Center**: the page is rebuilt as a full typography console with per-role font sizes (text 10–22px, code 10–16px, terminal 10–20px) synced with DSH native font settings; per-role reset and reset-all.
+- **Typography presets**: built-in Default / Reading / Coding / Compact presets apply all roles at once; save the current combination as a custom preset, apply/delete it, and export/import presets as JSON (stored locally; applying writes native settings).
+- **Font discovery UX**: font favorites (☆) with a Favorites filter, custom preview text with live preview; recent picks and source filters kept.
+- **Trilingual UI**: added a Japanese (ja) dictionary and plugin metadata; zh/en/ja keys stay in sync.
+- **Host upgrades**: `POST /dsh-font-picker/apply` supports batch patches (three family fields + three size fields) and single-role `size`; Host validates size ranges, field names and installed families; `GET /state` returns `fontSizes`; font files are parsed concurrently (up to 8 at a time).
+- **DSH 0.4 compatibility**: checked theme font/size fields and settings-service definitions against the installed DSH 0.4.0-rc.1 package (real page needs a DSH restart to confirm); engine range remains `>=0.2.2-rc.5`.
+- **Engineering**: added `release.yml` (manual dispatch → tests → tag/Release → `npm stage publish`, requires `NPM_TOKEN`), `docs/RELEASING.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and PR templates; trilingual READMEs updated with the powered by dsh badge.
+- Tests: Host adds size/batch-patch validation cases; Client tests cover sizes, favorites, presets and trilingual dictionaries; 32 tests.
+
 ## 2.4.2
 
 ### 中文

@@ -4,15 +4,17 @@
 
 English | [简体中文](README.md) | [日本語](README.ja.md)
 
-A font picker for DeepSeek Harness (DSH): open it from the sidebar `Aa` icon, browse the fonts installed on this machine, and write the pick into DSH's **native font settings** (Settings → General → Fonts) for text, code and terminal independently. No CSS overrides, no font files served, no telemetry.
+**Font Center** for DeepSeek Harness (DSH): open it from the sidebar `Aa` icon, browse installed fonts, manage the **font family and size** for text / code / terminal, and save reusable typography presets. All changes are written to DSH's **native font settings** (Settings → General → Fonts) — no CSS overrides, no font files served, no telemetry.
 
 ## Features
 
-- **Installed font discovery**: parses the `name` table and OS/2 weight of TTF / OTF / TTC files; shows the real family name, localized name (e.g. `LXGW WenKai（霞鹜文楷）`), weights and source.
-- **Writes native settings**: the same data as Settings → General → Fonts, shared across windows and sessions and persisted across restarts.
+- **Fonts and sizes**: independent family and size per role (text 10–22px, code 10–16px, terminal 10–20px), fully in sync with the native settings.
+- **Typography presets**: built-in Default / Reading / Coding / Compact presets apply all three roles at once; save the current combination as a named preset, delete it, or export/import presets as JSON.
+- **Installed font discovery**: parses the `name` table and OS/2 weight of TTF / OTF / TTC files; shows the real family name, localized name (e.g. `LXGW WenKai（霞鹜文楷）`), weights and source; scans in parallel and caches results for 2 minutes.
 - **Availability checks**: canvas measurement with a Windows font-registry fallback, so invalid family names are not written; a stale selection is flagged with one-click reset.
-- **Quality of life**: search, source filters (system / user / custom), recent picks, Chinese and English UI, keyboard and screen-reader support, narrow-screen layout.
+- **Quality of life**: search, source filters (all / favorites / system / user / custom), font favorites (☆), recent picks, custom preview text with live preview, zh / en / ja UI, keyboard and screen-reader support, narrow-screen layout.
 - **Cross-platform**: scans Windows, macOS and Linux font directories; Windows additionally reads the font registry.
+- **DSH 0.4 ready**: verified on DSH 0.4.0-rc.1; native font-setting fields and theme services remain compatible.
 
 ## Requirements
 
@@ -34,10 +36,12 @@ Package name `dsh-font-picker`. If your DSH plugin installer accepts npm install
 
 ## Usage
 
-1. Click `Aa` in the sidebar.
-2. Pick a role at the top (Text / UI, Code, Terminal) — it shows the current family for that role.
-3. Search or filter by source, then click a row to write it; the change applies immediately. "Reset" clears the role's font.
-4. The same settings are visible and editable in Settings → General → Fonts.
+1. Click `Aa` in the sidebar to open **Font Center**.
+2. The three role cards (Text / UI, Code, Terminal) show the current family and size: click a card to select that role, drag the slider to change the size, and click Reset to restore that role's defaults.
+3. Under "Typography presets", apply a built-in preset in one click, or enter a name and click "Save current as preset"; custom presets can be applied, deleted, exported and imported as JSON.
+4. Enter your own preview text; the list and preview area render it live in each font.
+5. In the font list, search / filter / favorite (☆) / click a row to apply it to the current role; "Recent" shows the last six picks.
+6. The same settings are visible and editable in Settings → General → Fonts.
 
 ## Configuration
 
@@ -63,8 +67,9 @@ Edit `cordis.patch.yml` in the plugin package (reload DSH after changing it):
 ## Security and privacy
 
 - Only three `/dsh-font-picker/*` endpoints on the local loopback HTTP server; no network access, no telemetry.
-- Reading is limited to local font directories; writing only changes DSH's `textFontFamily` / `codeFontFamily` / `terminalFontFamily`.
-- The write endpoint rejects cross-origin requests and only accepts family names that exist in the local font list.
+- Reading is limited to local font directories; writing only changes DSH's `textFontFamily` / `codeFontFamily` / `terminalFontFamily` and `fontSize` / `codeFontSize` / `terminalFontSize`.
+- The write endpoint rejects cross-origin requests; family names must exist in the local font list and size ranges are validated on both Host and Client.
+- Custom presets, favorites, recent picks and preview text live in browser `localStorage` (UI preferences only).
 
 ## Development
 
@@ -74,7 +79,7 @@ npm test
 node --test "test/*.test.mjs"
 ```
 
-Layout: Host half `index.js` (font scanning / settings writes / routes), Client half `client.js` (sidebar entry and page); `test/` covers the HTTP contract, page rendering and package integrity; see [.github/workflows/ci.yml](.github/workflows/ci.yml).
+Layout: Host half `index.js` (font scanning / settings writes / routes), Client half `client.js` (sidebar entry and Font Center page); `test/` covers the HTTP contract, page rendering and package integrity; see [.github/workflows/ci.yml](.github/workflows/ci.yml), [docs/RELEASING.md](docs/RELEASING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
@@ -84,3 +89,7 @@ Layout: Host half `index.js` (font scanning / settings writes / routes), Client 
 ## License
 
 [MIT](LICENSE)
+
+---
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

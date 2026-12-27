@@ -27,7 +27,7 @@ test('manifest declares the bundle, client half and test entry', () => {
 })
 
 test('locale metadata carries title, description and a detail document', () => {
-  for (const locale of ['en', 'zh']) {
+  for (const locale of ['en', 'zh', 'ja']) {
     const meta = JSON.parse(read(`locale/${locale}.json`)).meta
     assert.ok(meta.title && meta.title.length > 1)
     assert.ok(meta.description && meta.description.length > 10)
@@ -37,7 +37,7 @@ test('locale metadata carries title, description and a detail document', () => {
 })
 
 test('each detail document is exactly one image line pointing at the preview', () => {
-  for (const file of ['docs/DETAIL.md', 'docs/DETAIL.zh.md']) {
+  for (const file of ['docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/DETAIL.ja.md']) {
     const lines = read(file).split(/\r?\n/u).filter((line) => line.trim() !== '')
     assert.equal(lines.length, 1, `${file} must hold one image line`)
     assert.match(lines[0], /^!\[[^\]]+\]\(preview\.svg\)$/u, `${file} must reference preview.svg`)

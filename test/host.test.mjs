@@ -250,3 +250,58 @@ test('degrades with 503 when the settings service is missing', async () => {
     assert.equal(stateResponse.status, 503)
   })
 })
+
+test('state reports font sizes and apply supports single-role and batch patches', async () => {
+  const { state, updates, settings } = createSettings()
+  await withServer(boot(true, settings), async (origin) => {
+    const initial = await (await fetch(`${origin}/dsh-font-picker/state`)).json()
+    assert.deepEqual(initial.fontSizes, { text: 14, code: 11, terminal: 13 })
+
+    const sized = await post(origin, { role: 'text', size: 16 })
+    assert.equal(sized.status, 200)
+    const sizedBody = await sized.json()
+    assert.equal(sizedBody.size, 16)
+    assert.equal(state.fontSize, 16)
+    assert.equal(state.textFontFamily, '', 'a size-only update must not reset the family')
+
+    const payload = await readFonts(origin)
+    const target = payload.families.length === 0 ? undefined : payload.families[0].family
+    if (target !== undefined) {
+      const batch = await post(origin, { patch: {
+        textFontFamily: target,
+        codeFontFamily: '',
+        terminalFontFamily: '',
+        fontSize: 18,
+        codeFontSize: 12,
+        terminalFontSize: 14,
+      } })
+      assert.equal(batch.status, 200)
+      const batchBody = await batch.json()
+      assert.equal(batchBody.fontSizes.text, 18)
+      assert.equal(batchBody.fontSizes.code, 12)
+      assert.equal(batchBody.fontSizes.terminal, 14)
+      assert.equal(state.fontFamily, undefined)
+      assert.equal(state.textFontFamily, `"${target}"`)
+      assert.equal(updates.at(-1).ns, 'include:ui-theme')
+    }
+    const after = await (await fetch(`${origin}/dsh-font-picker/state`)).json()
+    assert.equal(after.fontSizes.text, 18)
+  })
+})
+
+test('apply rejects out-of-range sizes and malformed batch patches', async () => {
+  const { settings } = createSettings()
+  await withServer(boot(true, settings), async (origin) => {
+    assert.equal((await post(origin, { role: 'text', size: 9 })).status, 400)
+    assert.equal((await post(origin, { role: 'text', size: 23 })).status, 400)
+    assert.equal((await post(origin, { role: 'code', size: 17 })).status, 400)
+    assert.equal((await post(origin, { role: 'terminal', size: 21 })).status, 400)
+    assert.equal((await post(origin, { role: 'text', size: 14.5 })).status, 400)
+    assert.equal((await post(origin, { role: 'text', size: '16' })).status, 400)
+    assert.equal((await post(origin, { patch: {} })).status, 400)
+    assert.equal((await post(origin, { patch: { nope: 1 } })).status, 400)
+    assert.equal((await post(origin, { patch: { fontSize: 99 } })).status, 400)
+    assert.equal((await post(origin, { patch: { textFontFamily: 42 } })).status, 400)
+    assert.equal((await post(origin, { patch: { textFontFamily: 'Definitely Not A Font' } })).status, 422)
+  })
+})
